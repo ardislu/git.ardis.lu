@@ -10,7 +10,7 @@ git.ardis.lu {
 
   root /usr/share/gitweb
   encode
-  file_server
+  file_server /static/*
 
   # For root, serve gitweb for human-friendly browsing
   reverse_proxy / unix//run/fcgiwrap.socket {
