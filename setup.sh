@@ -45,7 +45,8 @@ git config --system diff.mnemonicPrefix true
 git config --system diff.renames true
 
 # Setup gitweb
-cp -f ./etc/gitweb.conf /etc
+install -m 644 etc/gitweb.conf /etc/
+install -m 644 usr/share/gitweb/static/custom.css /usr/share/gitweb/static/
 cp -f ./etc/caddy/Caddyfile /etc/caddy
 systemctl enable --now fcgiwrap
 systemctl restart caddy
