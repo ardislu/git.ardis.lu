@@ -34,7 +34,7 @@ Explanation:
 4. Run `setup.sh` to create or update the `git` user, git scripts, the git repo directory `/srv/git`, and `gitweb` configurations:
 
 ```
-sudo ./setup.sh
+sudo sh setup.sh
 ```
 
 5. Open port 443 to allow access over HTTPS (UDP for HTTP/3):

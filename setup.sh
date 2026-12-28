@@ -17,7 +17,9 @@ mkdir -p /srv/git/.ssh
 cp -rf ./srv/git /srv
 
 # Create git user if it does not already exist
-id -u git &>/dev/null || useradd --home-dir /srv/git --shell "$git_shell_path" --no-create-home --skel /dev/null git
+if ! id -u git >/dev/null 2>&1; then
+  useradd --home-dir /srv/git --shell "$git_shell_path" --no-create-home git
+fi
 
 # Set permissions for /srv/git
 chown -R git:git /srv/git
