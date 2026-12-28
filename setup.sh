@@ -1,4 +1,7 @@
 #!/bin/sh
+set -eu
+
+caddy validate --config ./etc/caddy/Caddyfile
 
 git_shell_path="$(command -v git-shell || true)"
 
@@ -49,9 +52,9 @@ git config --system diff.renames true
 # Setup gitweb
 install -m 644 etc/gitweb.conf /etc/
 install -m 644 usr/share/gitweb/static/custom.css /usr/share/gitweb/static/
-cp -f ./etc/caddy/Caddyfile /etc/caddy
+install -m 644 etc/caddy/Caddyfile /etc/caddy/
 systemctl enable --now fcgiwrap
-systemctl restart caddy
+systemctl reload-or-restart caddy
 
 # Below steps for configuring git-daemon are for reference only.
 # It is commented out because the git:// protocol's lack of encryption or integrity checks make it
