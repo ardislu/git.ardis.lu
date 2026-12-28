@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C.UTF-8
+
+cd "$HOME"
+read -r uptime _ < /proc/uptime
+read -r load _ < /proc/loadavg
+minutes=$((${uptime%.*} / 60))
+free=$(df -h --output=avail . | awk 'NR == 2 { print $1 }')
+
+repos=0 branches=0 tags=0 commits=0
+recent=()
+shopt -s nullglob dotglob
+for repo in *.git; do
+  # The suffixless Gitweb aliases can themselves end in .git.
+  [[ -f $repo/HEAD && ! -L $repo ]] || continue
+  ((++repos))
+  previous=$branches
+  refs=$(git --git-dir="$repo" for-each-ref --format='%(refname)' refs/heads refs/tags)
+  while read -r ref; do
+    case $ref in
+      refs/tags/*) ((++tags)) ;;
+      refs/heads/*) ((++branches)) ;;
+    esac
+  done <<< "$refs"
+
+  ((branches > previous)) || continue
+  count=$(git --git-dir="$repo" rev-list --count --branches)
+  commits=$((commits + count))
+  # Only five candidates per repo can make the global top five.
+  log=$(git --git-dir="$repo" log --branches -5 --no-show-signature --format='%ct %h %s')
+  while read -r timestamp hash subject; do
+    subject=${subject//[[:cntrl:]]/ }
+    if ((${#subject} > 48)); then
+      subject="${subject:0:47}…"
+    fi
+    recent+=("$timestamp ${repo%.git}  $hash  $subject")
+  done <<< "$log"
+done
+
+printf -v server 'up %dd %02dh %02dm  ·  load %s  ·  %s free' \
+  "$((minutes / 1440))" "$((minutes / 60 % 24))" "$((minutes % 60))" "$load" "$free"
+lines=("git.ardis.lu" "$server" "Repos $repos  ·  Branches $branches  ·  Tags $tags  ·  Commits $commits")
+entries=()
+if ((${#recent[@]})); then
+  lines+=("🌱 Recent commits")
+  while read -r timestamp commit; do
+    TZ=UTC printf -v date '%(%F %R UTC)T' "$timestamp"
+    entries+=("$date  ·  $commit")
+  done < <(printf '%s\n' "${recent[@]}" | sort -k1,1nr -s | sed -n '1,5p')
+else
+  lines+=("🌱 Waiting for the first branch to sprout.")
+fi
+
+# Count terminal columns, including wide characters in commit subjects.
+max=$(printf '%s\n' "${lines[@]}" "${entries[@]}" | wc -L)
+for line in "${lines[@]}"; do
+  width=$(wc -L <<< "$line")
+  printf '%*s%s\n' "$(((max - width) / 2))" '' "$line"
+done
+if ((${#entries[@]})); then
+  printf '%s\n' "${entries[@]}"
+fi

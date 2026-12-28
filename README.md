@@ -83,6 +83,14 @@ Delete a repo.
 ssh git@git.ardis.lu rm <repository_name>
 ```
 
+### `stats`
+
+Show uptime, one-minute load, free disk space, repo totals, and the five most recent commits across all branches. Shared branch history counts once per repo.
+
+```
+ssh git@git.ardis.lu stats
+```
+
 ## Uninstall
 
 To reverse the steps in `setup.sh`.
