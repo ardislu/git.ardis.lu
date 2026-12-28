@@ -29,7 +29,7 @@ Explanation:
 
 2. Clone this repo somewhere on the server.
 
-3. Update `./srv/git/.ssh/authorized_keys` to include all admin SSH keys that should have **write** access to repos.
+3. Before the first install, add admin SSH keys for **write** access to `./srv/git/.ssh/authorized_keys`. Setup preserves an existing `/srv/git/.ssh/authorized_keys`. Edit that file directly to change access later.
 
 4. Run `setup.sh` to create or update the `git` user, git scripts, the git repo directory `/srv/git`, and `gitweb` configurations:
 

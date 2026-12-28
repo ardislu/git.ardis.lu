@@ -21,7 +21,9 @@ fi
 
 install -d -o git -g git -m 755 /srv/git /srv/git/git-shell-commands
 install -d -o git -g git -m 700 /srv/git/.ssh
-install -o git -g git -m 600 srv/git/.ssh/authorized_keys /srv/git/.ssh/
+if [ ! -e /srv/git/.ssh/authorized_keys ] && [ ! -L /srv/git/.ssh/authorized_keys ]; then
+  install -o git -g git -m 600 srv/git/.ssh/authorized_keys /srv/git/.ssh/
+fi
 install -o git -g git -m 644 srv/git/.hushlogin /srv/git/
 if [ ! -e /srv/git/projects_list.txt ]; then
   install -o git -g git -m 644 srv/git/projects_list.txt /srv/git/
