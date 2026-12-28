@@ -17,7 +17,7 @@ name="$1"
 # as a separate argument). As a workaround, just interpret all remaining arguments as the description.
 # See https://stackoverflow.com/a/53472697/21084807
 shift 1
-description="$@"
+description="$*"
 
 # Check repo name is valid using the same convention as GitHub
 # See https://stackoverflow.com/a/59082561/21084807
