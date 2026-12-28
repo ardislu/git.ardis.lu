@@ -15,20 +15,20 @@ if ! grep -qxF "$git_shell_path" /etc/shells; then
   echo "$git_shell_path" >> /etc/shells
 fi
 
-# Setup files in /srv/git
-mkdir -p /srv/git/.ssh
-cp -rf ./srv/git /srv
-
-# Create git user if it does not already exist
 if ! id -u git >/dev/null 2>&1; then
   useradd --home-dir /srv/git --shell "$git_shell_path" --no-create-home git
 fi
 
-# Set permissions for /srv/git
-chown -R git:git /srv/git
-chmod -R 755 /srv/git
-chmod 700 /srv/git/.ssh
-chmod 600 /srv/git/.ssh/authorized_keys
+install -d -o git -g git -m 755 /srv/git /srv/git/git-shell-commands
+install -d -o git -g git -m 700 /srv/git/.ssh
+install -o git -g git -m 600 srv/git/.ssh/authorized_keys /srv/git/.ssh/
+install -o git -g git -m 644 srv/git/.hushlogin /srv/git/
+if [ ! -e /srv/git/projects_list.txt ]; then
+  install -o git -g git -m 644 srv/git/projects_list.txt /srv/git/
+fi
+for command in init no-interactive-login rm; do
+  install -o git -g git -m 755 "srv/git/git-shell-commands/$command" /srv/git/git-shell-commands/
+done
 
 # Globally disable safe directory checks because only I will be writing to this server. This step is required
 # or else there will be "fatal: detected dubious ownership" errors when the web server attempts to
