@@ -1,0 +1,3 @@
+#!/bin/sh
+git update-server-info
+git cat-file blob HEAD:README.md | comrak --gfm --syntax-highlighting base16-ocean.light --extension alerts > "./README.html"

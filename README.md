@@ -93,10 +93,12 @@ To reverse the steps in `setup.sh`.
 ssh git@git.ardis.lu rm <repository_name>
 ```
 
-2. Delete the `git` user and its home directory `/srv/git`:
+2. Delete the `git` user, its home directory `/srv/git`, and the shared hook:
 
 ```
 sudo deluser --remove-home git
+sudo rm /usr/local/lib/git.ardis.lu/post-update
+sudo rmdir /usr/local/lib/git.ardis.lu
 ```
 
 3. (Optional) Delete `git-shell` from `/etc/shells`:

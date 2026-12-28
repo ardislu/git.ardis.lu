@@ -26,6 +26,7 @@ install -o git -g git -m 644 srv/git/.hushlogin /srv/git/
 if [ ! -e /srv/git/projects_list.txt ]; then
   install -o git -g git -m 644 srv/git/projects_list.txt /srv/git/
 fi
+install -D -m 755 usr/local/lib/git.ardis.lu/post-update /usr/local/lib/git.ardis.lu/post-update
 for command in init no-interactive-login rm; do
   install -o git -g git -m 755 "srv/git/git-shell-commands/$command" /srv/git/git-shell-commands/
 done
