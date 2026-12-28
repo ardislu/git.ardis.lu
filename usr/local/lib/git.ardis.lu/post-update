@@ -1,3 +1,31 @@
-#!/bin/sh
+#!/usr/bin/env bash
+set -euo pipefail
+
 git update-server-info
-git cat-file blob HEAD:README.md | comrak --gfm --syntax-highlighting base16-ocean.light --extension alerts > "./README.html"
+
+branch=$(git symbolic-ref -q HEAD) || exit 0
+# Git forbids spaces in ref names.
+[[ " $* " == *" $branch "* ]] || exit 0
+
+# Concurrent pushes must read HEAD and publish the result in the same order.
+exec 9< .
+flock 9
+entry=$(git ls-tree HEAD -- README.md)
+read -r _ type blob _ <<< "$entry"
+if [[ $type != blob ]]; then
+  rm -f README.html
+  exit 0
+fi
+
+# Keep the blob ID and rendered HTML in a single atomic update.
+marker="<!-- README.md $blob -->"
+if [[ -f README.html ]] && read -r first < README.html && [[ $first == "$marker" ]]; then
+  exit 0
+fi
+
+tmp=$(mktemp README.html.XXXXXX)
+trap 'rm -f "$tmp"' EXIT
+echo "$marker" > "$tmp"
+git cat-file blob "$blob" | comrak --gfm --syntax-highlighting base16-ocean.light --extension alerts >> "$tmp"
+chmod 644 "$tmp"
+mv -fT "$tmp" README.html
