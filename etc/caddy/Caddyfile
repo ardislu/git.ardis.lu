@@ -12,6 +12,16 @@ git.ardis.lu {
   encode
   file_server /static/*
 
+  handle /robots.txt {
+    header Content-Type "text/plain; charset=utf-8"
+    respond <<ROBOTS
+      User-agent: *
+      Disallow: /?a=
+      Disallow: /?*;a=
+      Disallow: /?*&a=
+      ROBOTS
+  }
+
   # Leave room for the project list and summaries during history crawls.
   @overview expression `{http.request.uri.query}.matches("^(p=[A-Za-z0-9_.-]+)?$")`
   route / {
@@ -30,7 +40,10 @@ git.ardis.lu {
   }
 
   # For /[name] and /[name].git WITHOUT additional paths, redirect to /?p=[name] for human-friendly browsing
-  @git_bare path_regexp ^\/([A-Za-z0-9_.-]+?)(?:\.git)?$
+  @git_bare {
+    not path /robots.txt
+    path_regexp ^\/([A-Za-z0-9_.-]+?)(?:\.git)?$
+  }
   redir @git_bare /?p={re.1}
 
   # For /[name].git WITH additional paths, serve git-http-backend to support git operations
