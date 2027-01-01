@@ -12,10 +12,20 @@ git.ardis.lu {
   encode
   file_server /static/*
 
-  # For root, serve gitweb for human-friendly browsing
-  reverse_proxy / unix//run/gitweb.socket {
-    transport fastcgi {
-      env SCRIPT_FILENAME /usr/share/gitweb/gitweb.cgi
+  # Leave room for the project list and summaries during history crawls.
+  @overview expression `{http.request.uri.query}.matches("^(p=[A-Za-z0-9_.-]+)?$")`
+  route / {
+    reverse_proxy @overview unix//run/gitweb.socket {
+      unhealthy_request_count 8
+      transport fastcgi {
+        env SCRIPT_FILENAME /usr/share/gitweb/gitweb.cgi
+      }
+    }
+    reverse_proxy unix//run/gitweb.socket {
+      unhealthy_request_count 5
+      transport fastcgi {
+        env SCRIPT_FILENAME /usr/share/gitweb/gitweb.cgi
+      }
     }
   }
 
