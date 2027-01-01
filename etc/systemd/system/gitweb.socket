@@ -1,0 +1,11 @@
+[Unit]
+Description=Gitweb FastCGI socket
+
+[Socket]
+ListenStream=/run/gitweb.socket
+SocketUser=caddy
+SocketMode=0600
+TriggerLimitIntervalSec=0
+
+[Install]
+WantedBy=sockets.target

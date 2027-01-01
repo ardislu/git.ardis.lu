@@ -1,0 +1,14 @@
+[Unit]
+Description=Gitweb FastCGI
+Requires=gitweb.socket
+After=gitweb.socket
+# Gitweb exits after some HTTP errors and periodically recycles itself.
+StartLimitIntervalSec=0
+
+[Service]
+User=www-data
+Group=www-data
+StandardInput=socket
+ExecStart=/usr/share/gitweb/gitweb.cgi --fastcgi
+Restart=always
+RestartSec=200ms

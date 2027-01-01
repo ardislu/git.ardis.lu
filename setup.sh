@@ -56,6 +56,11 @@ git config --system diff.renames true
 install -m 644 etc/gitweb.conf /etc/
 install -m 644 usr/share/gitweb/static/custom.css /usr/share/gitweb/static/
 install -m 644 etc/caddy/Caddyfile /etc/caddy/
+install -m 644 etc/systemd/system/gitweb.socket etc/systemd/system/gitweb.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now gitweb.socket
+# Gitweb reads /etc/gitweb.conf on its first request.
+systemctl try-restart gitweb.service
 systemctl enable --now fcgiwrap
 systemctl reload-or-restart caddy
 

@@ -11,7 +11,7 @@ Code repository mirrors: [GitHub](https://github.com/ardislu/git.ardis.lu), [Cod
 1. Install required software:
 
 ```
-sudo apt install git gitweb highlight ufw fcgiwrap
+sudo apt install git gitweb libcgi-fast-perl highlight ufw fcgiwrap
 ```
 
 See [Caddy: Install](https://caddyserver.com/docs/install) for directions on installing `caddy`.
@@ -23,7 +23,8 @@ Explanation:
 - `gitweb` is the chosen web frontend for maximum simplicity.
 - `highlight` for code syntax highlighting on the web view.
 - `ufw` for setting up firewall rules.
-- `fcgiwrap` to call the `gitweb` and `git-http-backend` FastCGI scripts.
+- `libcgi-fast-perl` to run Gitweb as a persistent FastCGI process on its own socket.
+- `fcgiwrap` to run `git-http-backend` independently of Gitweb.
 - `caddy` for the web server to serve the web view and repos over HTTPS.
 - `comrak` for rendering `README.md` as close to GitHub as possible.
 
@@ -101,9 +102,12 @@ To reverse the steps in `setup.sh`.
 ssh git@git.ardis.lu rm <repository_name>
 ```
 
-2. Delete the `git` user, its home directory `/srv/git`, and the shared hook:
+2. Remove the Gitweb units, the `git` user, its home directory `/srv/git`, and the shared hook:
 
 ```
+sudo systemctl disable --now gitweb.socket
+sudo rm /etc/systemd/system/gitweb.socket /etc/systemd/system/gitweb.service
+sudo systemctl daemon-reload
 sudo deluser --remove-home git
 sudo rm /usr/local/lib/git.ardis.lu/post-update
 sudo rmdir /usr/local/lib/git.ardis.lu
